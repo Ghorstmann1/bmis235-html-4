@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tax Walkthrough · Beating Accounting Word Problems</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <nav>
+    <a class="brand" href="index.html">Beating Accounting Word Problems</a>
+    <a href="spot-the-noise.html">Spot the Noise</a>
+    <a class="current" href="tax-walkthrough.html">Tax Walkthrough</a>
+    <a href="which-formula.html">Which Formula?</a>
+  </nav>
+
+  <main>
+    <h1>Tax Walkthrough</h1>
+    <p class="lead">Long income tax problems are really just the same 8 steps in the same order. Do one step at a time. Each step unlocks after you get the one before it right.</p>
+
+    <div class="card">
+      <strong>The order, every time:</strong>
+      Gross income → minus adjustments = AGI → minus the bigger of standard or itemized deduction = taxable income → tax from the brackets → minus credits → compare to withholding = refund or owe.
+    </div>
+
+    <div class="row">
+      <span class="meta">Problem:</span>
+      <button class="secondary" data-p="0">1 · Maya</button>
+      <button class="secondary" data-p="1">2 · Jordan</button>
+      <button class="secondary" data-p="2">3 · Sam</button>
+    </div>
+
+    <div class="card">
+      <h2 id="title" style="margin-top:0"></h2>
+      <div id="facts"></div>
+
+      <p><strong>Tax brackets for these problems (single filer, 2023):</strong></p>
+      <table class="brackets">
+        <tr><th>Taxable income</th><th>Rate</th></tr>
+        <tr><td>$0 to $11,000</td><td>10%</td></tr>
+        <tr><td>$11,001 to $44,725</td><td>12%</td></tr>
+        <tr><td>$44,726 to $95,375</td><td>22%</td></tr>
+      </table>
+      <p class="meta">Standard deduction (single, 2023): $13,850. If your textbook uses a different year, use your book's numbers on the test.</p>
+    </div>
+
+    <div id="steps"></div>
+    <div id="done" class="feedback good hidden"></div>
+  </main>
+
+  <footer>BMIS 235 · HTML-4 · Path 2</footer>
+
+  <script>
+  // Tax using the 2023 single brackets shown on the page
+  function taxFor(ti) {
+    const brackets = [[11000, 0.10], [44725, 0.12], [95375, 0.22]];
+    let tax = 0, prev = 0;
+    for (const [top, rate] of brackets) {
+      if (ti > prev) tax += (Math.min(ti, top) - prev) * rate;
+      prev = top;
+    }
+    return Math.round(tax * 100) / 100;
+  }
+
+  const problems = [
+    {
+      title: "Maya",
+      facts: [
+        "Maya is single. She earned $58,000 in wages.",
+        "She earned $400 in interest on her savings account.",
+        "Her grandma gave her $2,000 as a birthday gift.",
+        "She contributed $3,000 to a traditional IRA.",
+        "She paid $1,200 in student loan interest.",
+        "Her itemized deductions would only add up to $6,000.",
+        "She has no tax credits. Her employer withheld $5,200."
+      ],
+      gross: 58400, adj: 4200, ded: 13850, credits: 0, withheld: 5200,
+      notes: {
+        gross: "Wages $58,000 + interest $400. The $2,000 gift is <em>excluded</em> from gross income.",
+        adj: "Traditional IRA $3,000 + student loan interest $1,200. These are adjustments (subtracted before AGI).",
+        ded: "Itemized is only $6,000, so the standard deduction of $13,850 is bigger."
+      }
+    },
+    {
+      title: "Jordan",
+      facts: [
+        "Jordan is single. He earned $72,000 in wages and $600 in dividends.",
+        "He inherited $10,000 from his uncle.",
+        "He contributed $2,000 to a health savings account (HSA).",
+        "He paid $9,000 in mortgage interest, $4,500 in state and local taxes, and gave $1,500 to charity.",
+        "He qualifies for a $500 tax credit. His employer withheld $7,000."
+      ],
+      gross: 72600, adj: 2000, ded: 15000, credits: 500, withheld: 7000,
+      notes: {
+        gross: "Wages $72,000 + dividends $600. The $10,000 inheritance is <em>excluded</em> from gross income.",
+        adj: "The $2,000 HSA contribution is an adjustment.",
+        ded: "Itemized: 9,000 + 4,500 + 1,500 = $15,000. That's bigger than $13,850, so he itemizes."
+      }
+    },
+    {
+      title: "Sam",
+      facts: [
+        "Sam is single. He earned $31,000 in wages and $250 in interest.",
+        "He received $1,000 from a life insurance policy after a relative passed away.",
+        "He paid $800 in student loan interest.",
+        "He gave $600 to charity and paid $1,100 in state income tax.",
+        "He has no tax credits. His employer withheld $2,100."
+      ],
+      gross: 31250, adj: 800, ded: 13850, credits: 0, withheld: 2100,
+      notes: {
+        gross: "Wages $31,000 + interest $250. Life insurance proceeds are <em>excluded</em> from gross income.",
+        adj: "Student loan interest $800 is an adjustment.",
+        ded: "Itemized: 600 + 1,100 = $1,700. The standard deduction of $13,850 is way bigger."
+      }
+    }
+  ];
+
+  function fmt(n) {
+    const sign = n < 0 ? "−" : "";
+    return sign + "$" + Math.abs(n).toLocaleString("en-US", {minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2});
+  }
+
+  function buildSteps(p) {
+    const agi = p.gross - p.adj;
+    const ti = agi - p.ded;
+    const tax = taxFor(ti);
+    const after = Math.max(0, tax - p.credits);
+    const diff = Math.round((p.withheld - after) * 100) / 100;
+
+    const taxNote = (() => {
+      let s = "10% × 11,000 = 1,100";
+      if (ti > 11000) s += `<br>12% × (${Math.min(ti, 44725).toLocaleString()} − 11,000) = ${(Math.round((Math.min(ti,44725)-11000)*0.12*100)/100).toLocaleString()}`;
+      if (ti > 44725) s += `<br>22% × (${ti.toLocaleString()} − 44,725) = ${(Math.round((ti-44725)*0.22*100)/100).toLocaleString()}`;
+      return s + `<br>Total tax = <strong>${fmt(tax)}</strong>. Each rate only applies to the dollars inside its bracket.`;
+    })();
+
+    return [
+      { label: "1. Gross income", hint: "Add up all taxable income. Watch for things that are excluded.", answer: p.gross, note: p.notes.gross },
+      { label: "2. Adjustments to income", hint: "Things like traditional IRA, student loan interest, HSA. Not itemized deductions.", answer: p.adj, note: p.notes.adj },
+      { label: "3. Adjusted gross income (AGI)", hint: "Gross income − adjustments.", answer: agi, note: `${fmt(p.gross)} − ${fmt(p.adj)} = ${fmt(agi)}` },
+      { label: "4. Deduction (standard or itemized, whichever is bigger)", hint: "Add up the itemized deductions and compare to $13,850.", answer: p.ded, note: p.notes.ded },
+      { label: "5. Taxable income", hint: "AGI − deduction.", answer: ti, note: `${fmt(agi)} − ${fmt(p.ded)} = ${fmt(ti)}` },
+      { label: "6. Tax (use the brackets)", hint: "Fill the 10% bracket first, then 12%, then 22% only on what's left.", answer: tax, note: taxNote },
+      { label: "7. Tax after credits", hint: "Credits come straight off the tax, dollar for dollar.", answer: after, note: `${fmt(tax)} − ${fmt(p.credits)} credit = ${fmt(after)}` },
+      { label: "8. Refund (+) or amount owed (−)", hint: "Withholding − tax after credits. Positive means a refund. Negative means they owe.", answer: diff,
+        note: `${fmt(p.withheld)} withheld − ${fmt(after)} = ${fmt(diff)} → ${diff >= 0 ? "a <strong>refund</strong> of " + fmt(diff) : "they <strong>owe</strong> " + fmt(-diff)}` }
+    ];
+  }
+
+  let current = 0;
+
+  function load(idx) {
+    current = idx;
+    const p = problems[idx];
+    document.getElementById("title").textContent = `Problem ${idx + 1}: ${p.title}`;
+    document.getElementById("facts").innerHTML = "<ul>" + p.facts.map(f => `<li>${f}</li>`).join("") + "</ul>";
+    document.getElementById("done").className = "feedback good hidden";
+
+    const steps = buildSteps(p);
+    const wrap = document.getElementById("steps");
+    wrap.innerHTML = "";
+    steps.forEach((s, n) => {
+      const div = document.createElement("div");
+      div.className = "step" + (n === 0 ? "" : " hidden");
+      div.innerHTML = `
+        <label for="s${n}">${s.label}</label>
+        <div class="row">
+          <input type="text" id="s${n}" placeholder="$">
+          <button data-n="${n}">Check</button>
+          <button class="secondary" data-hint="${n}">Hint</button>
+        </div>
+        <div class="fb hidden"></div>`;
+      wrap.appendChild(div);
+    });
+
+    wrap.querySelectorAll("button[data-n]").forEach(b => b.addEventListener("click", () => check(+b.dataset.n, steps)));
+    wrap.querySelectorAll("button[data-hint]").forEach(b => b.addEventListener("click", () => {
+      const n = +b.dataset.hint;
+      const fb = wrap.children[n].querySelector(".fb");
+      fb.className = "fb feedback note";
+      fb.innerHTML = steps[n].hint;
+    }));
+    wrap.querySelectorAll("input").forEach((inp, n) => inp.addEventListener("keydown", e => { if (e.key === "Enter") check(n, steps); }));
+
+    document.querySelectorAll("button[data-p]").forEach(b => {
+      b.className = +b.dataset.p === idx ? "" : "secondary";
+    });
+  }
+
+  function check(n, steps) {
+    const wrap = document.getElementById("steps");
+    const box = wrap.children[n];
+    const raw = box.querySelector("input").value.replace(/[$,\s]/g, "").replace("−", "-");
+    const val = Number(raw);
+    const fb = box.querySelector(".fb");
+    if (raw === "" || isNaN(val)) {
+      fb.className = "fb feedback note"; fb.innerHTML = "Type a number."; return;
+    }
+    if (Math.abs(val - steps[n].answer) <= 1) {
+      fb.className = "fb feedback good";
+      fb.innerHTML = "<strong>Correct.</strong> " + steps[n].note;
+      box.classList.add("done");
+      if (n + 1 < steps.length) {
+        wrap.children[n + 1].classList.remove("hidden");
+        wrap.children[n + 1].querySelector("input").focus();
+      } else {
+        const d = document.getElementById("done");
+        d.className = "feedback good";
+        d.innerHTML = "<strong>Done!</strong> You worked the whole problem. Try the next one, or do this one again without hints.";
+      }
+    } else {
+      fb.className = "fb feedback bad";
+      fb.innerHTML = "<strong>Not quite.</strong> Try again or click Hint.";
+    }
+  }
+
+  document.querySelectorAll("button[data-p]").forEach(b => b.addEventListener("click", () => load(+b.dataset.p)));
+  load(0);
+  </script>
+</body>
+</html>

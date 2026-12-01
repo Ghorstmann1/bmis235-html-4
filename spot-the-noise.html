@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Spot the Noise · Beating Accounting Word Problems</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <nav>
+    <a class="brand" href="index.html">Beating Accounting Word Problems</a>
+    <a class="current" href="spot-the-noise.html">Spot the Noise</a>
+    <a href="tax-walkthrough.html">Tax Walkthrough</a>
+    <a href="which-formula.html">Which Formula?</a>
+  </nav>
+
+  <main>
+    <h1>Spot the Noise</h1>
+    <p class="lead">Read the word problem. Before doing any math, click only the numbers you actually need. Then check your picks, and solve it.</p>
+
+    <p class="meta">Problem <span id="pnum"></span> of <span id="ptotal"></span> · Score so far: <span class="score" id="score">0</span></p>
+
+    <div class="card">
+      <h2 id="ptitle" style="margin-top:0"></h2>
+      <div class="story" id="story"></div>
+      <p><strong id="question"></strong></p>
+
+      <div class="row">
+        <button id="checkPicks">Check my picks</button>
+      </div>
+      <div id="pickFeedback" class="hidden"></div>
+
+      <div id="solveArea" class="hidden">
+        <div class="row">
+          <label for="answer"><strong>Your answer:</strong></label>
+          <input type="text" id="answer" placeholder="e.g. 42400">
+          <button id="checkAnswer">Check answer</button>
+          <button class="secondary" id="showWork">Show the work</button>
+        </div>
+        <div id="answerFeedback" class="hidden"></div>
+      </div>
+    </div>
+
+    <div class="row">
+      <button class="secondary" id="prev">← Previous</button>
+      <button id="next">Next problem →</button>
+    </div>
+
+    <p class="meta">Color key after checking: <span class="num right">needed</span> <span class="num trap">trap</span> <span class="num missed">needed but you missed it</span></p>
+  </main>
+
+  <footer>BMIS 235 · HTML-4 · Path 2</footer>
+
+  <script>
+  // Each problem: text pieces and numbers. Numbers are objects:
+  //   { v: "shown text", need: true/false, why: "explanation" }
+  const problems = [
+    {
+      title: "Net worth",
+      parts: [
+        "Alex has ", {v:"$2,400", need:true, why:"Checking account is an asset."},
+        " in checking and a car worth ", {v:"$9,000", need:true, why:"The car's current value is an asset."},
+        ". Alex brings home ", {v:"$3,100", need:false, why:"Monthly take-home pay is income, not an asset. It goes on the cash flow statement, not the balance sheet."},
+        " a month and spends about ", {v:"$450", need:false, why:"Grocery spending is an expense, not something you own or owe."},
+        " a month on groceries. Alex has ", {v:"$6,500", need:true, why:"Retirement account balance is an asset (an investment asset)."},
+        " in a retirement account, owes ", {v:"$18,000", need:true, why:"Student loans are a liability."},
+        " in student loans, and has a credit card balance of ", {v:"$1,200", need:true, why:"Credit card balance is a liability."}, "."
+      ],
+      question: "What is Alex's net worth?",
+      answer: -1300, tol: 1,
+      work: "Assets: 2,400 + 9,000 + 6,500 = $17,900<br>Liabilities: 18,000 + 1,200 = $19,200<br>Net worth = assets − liabilities = 17,900 − 19,200 = <strong>−$1,300</strong><br>A negative net worth is possible (common for students with loans)."
+    },
+    {
+      title: "Liquidity ratio",
+      parts: [
+        "Priya earns ", {v:"$48,000", need:false, why:"Annual salary isn't part of the liquidity ratio."},
+        " a year. She has ", {v:"$1,500", need:true, why:"Cash in checking is a liquid asset."},
+        " in checking and ", {v:"$4,500", need:true, why:"Savings is a liquid asset."},
+        " in savings. Her 401(k) is worth ", {v:"$20,000", need:false, why:"Retirement accounts are not liquid. You can't easily use them without penalties."},
+        " and her car is worth ", {v:"$12,000", need:false, why:"A car is not liquid. You'd have to sell it."},
+        ". Her monthly expenses are ", {v:"$2,000", need:true, why:"Liquidity ratio divides by monthly expenses."}, "."
+      ],
+      question: "What is Priya's liquidity ratio? (How many months could she cover her expenses?)",
+      answer: 3, tol: 0.01,
+      work: "Liquid assets: 1,500 + 4,500 = $6,000<br>Liquidity ratio = liquid assets ÷ monthly expenses = 6,000 ÷ 2,000 = <strong>3 months</strong>"
+    },
+    {
+      title: "Debt-payments ratio",
+      parts: [
+        "Marcus's gross salary is ", {v:"$52,000", need:false, why:"Trap. This ratio uses monthly take-home pay, not gross salary."},
+        " a year, and his take-home pay is ", {v:"$3,200", need:true, why:"Debt-payments ratio divides by monthly take-home (net) pay."},
+        " a month. He pays ", {v:"$1,100", need:false, why:"Rent is a living expense, not a credit payment, so it isn't in this ratio."},
+        " for rent, ", {v:"$320", need:true, why:"Car loan payment is a monthly credit payment."},
+        " for his car loan, and a ", {v:"$80", need:true, why:"Credit card payment is a monthly credit payment."},
+        " minimum on his credit card. His credit card's APR is ", {v:"22%", need:false, why:"The interest rate doesn't go into this ratio."}, "."
+      ],
+      question: "What is Marcus's debt-payments ratio, as a percent?",
+      answer: 12.5, tol: 0.1,
+      work: "Monthly credit payments: 320 + 80 = $400<br>Debt-payments ratio = monthly credit payments ÷ take-home pay = 400 ÷ 3,200 = 0.125 = <strong>12.5%</strong>"
+    },
+    {
+      title: "Emergency fund",
+      parts: [
+        "Jess wants an emergency fund that covers ", {v:"6", need:true, why:"The number of months the fund should cover."},
+        " months of expenses. Her monthly expenses are ", {v:"$2,500", need:true, why:"Monthly expenses × months = the goal."},
+        ". She makes ", {v:"$55,000", need:false, why:"Salary doesn't change how big the fund needs to be."},
+        " a year, her car is worth ", {v:"$7,000", need:false, why:"The car isn't emergency savings."},
+        ", and she already has ", {v:"$4,000", need:true, why:"What she already saved comes off the goal."},
+        " in savings. Her credit card limit is ", {v:"$5,000", need:false, why:"A credit limit is borrowing, not an emergency fund."}, "."
+      ],
+      question: "How much more does Jess need to save to reach her goal?",
+      answer: 11000, tol: 1,
+      work: "Goal = monthly expenses × months = 2,500 × 6 = $15,000<br>Still needed = 15,000 − 4,000 = <strong>$11,000</strong>"
+    },
+    {
+      title: "Adjusted gross income (AGI)",
+      parts: [
+        "Dana earned ", {v:"$45,000", need:true, why:"Wages are gross income."},
+        " in wages and ", {v:"$300", need:true, why:"Interest from savings is taxable gross income."},
+        " in interest. Her aunt gave her a ", {v:"$5,000", need:false, why:"Gifts received are excluded from gross income."},
+        " gift. She put ", {v:"$2,000", need:true, why:"Traditional IRA contributions are an adjustment to income."},
+        " into a traditional IRA and paid ", {v:"$900", need:true, why:"Student loan interest is an adjustment to income."},
+        " in student loan interest. She paid ", {v:"$12,000", need:false, why:"Rent on your home isn't deductible."},
+        " in rent. The standard deduction is ", {v:"$13,850", need:false, why:"Trap. The standard deduction comes after AGI. It's used for taxable income, not AGI."}, "."
+      ],
+      question: "What is Dana's adjusted gross income (AGI)?",
+      answer: 42400, tol: 1,
+      work: "Gross income: 45,000 + 300 = $45,300 (the gift is excluded)<br>Adjustments: 2,000 + 900 = $2,900<br>AGI = gross income − adjustments = 45,300 − 2,900 = <strong>$42,400</strong>"
+    },
+    {
+      title: "Taxable income",
+      parts: [
+        "Chris has an AGI of ", {v:"$60,000", need:true, why:"Taxable income starts from AGI."},
+        ". He paid ", {v:"$8,000", need:true, why:"Mortgage interest is an itemized deduction. You need it to compare itemizing vs standard."},
+        " in mortgage interest, ", {v:"$3,000", need:true, why:"Property taxes are an itemized deduction."},
+        " in property taxes, and gave ", {v:"$1,000", need:true, why:"Charity is an itemized deduction."},
+        " to charity. He also paid ", {v:"$1,200", need:false, why:"Car loan interest is personal interest, which isn't deductible."},
+        " in car loan interest and spent ", {v:"$6,000", need:false, why:"Groceries aren't deductible."},
+        " on groceries. His employer withheld ", {v:"$6,500", need:false, why:"Withholding comes at the very end (refund or owe), not in taxable income."},
+        ". The standard deduction is ", {v:"$13,850", need:true, why:"You compare it to itemized and take the bigger one."}, "."
+      ],
+      question: "What is Chris's taxable income?",
+      answer: 46150, tol: 1,
+      work: "Itemized: 8,000 + 3,000 + 1,000 = $12,000<br>Standard deduction: $13,850 → bigger, so he takes the standard deduction<br>Taxable income = AGI − deduction = 60,000 − 13,850 = <strong>$46,150</strong>"
+    },
+    {
+      title: "Refund or owe",
+      parts: [
+        "Riley's AGI is ", {v:"$61,000", need:false, why:"AGI was already used to figure the tax. You don't need it again."},
+        " and she took the ", {v:"$13,850", need:false, why:"The deduction was already used to figure the tax."},
+        " standard deduction. She's in the ", {v:"22%", need:false, why:"Trap. The bracket doesn't matter once you know the total tax."},
+        " bracket. Her total tax is ", {v:"$5,400", need:true, why:"Start from the tax liability."},
+        ". She qualifies for a ", {v:"$1,000", need:true, why:"A tax credit subtracts straight from the tax."},
+        " tax credit, and her employer withheld ", {v:"$4,900", need:true, why:"Withholding is compared to the tax after credits."},
+        " during the year."
+      ],
+      question: "How big is Riley's refund? (Enter a positive number.)",
+      answer: 500, tol: 1,
+      work: "Tax after credit: 5,400 − 1,000 = $4,400<br>Withheld $4,900 is more than $4,400, so she gets money back<br>Refund = 4,900 − 4,400 = <strong>$500</strong>"
+    },
+    {
+      title: "Deduction vs credit",
+      parts: [
+        "Taylor is in the ", {v:"22%", need:true, why:"A deduction saves you the deduction × your marginal rate."},
+        " tax bracket, and her average tax rate is ", {v:"14%", need:false, why:"Trap. Deductions come off your top dollars, so use the marginal rate, not the average rate."},
+        ". Her AGI is ", {v:"$70,000", need:false, why:"Not needed to find the savings from one deduction."},
+        ". She can claim a ", {v:"$2,000", need:true, why:"This is the deduction amount."},
+        " deduction."
+      ],
+      question: "How much tax does the $2,000 deduction save Taylor?",
+      answer: 440, tol: 1,
+      work: "Tax savings from a deduction = deduction × marginal rate = 2,000 × 0.22 = <strong>$440</strong><br>(A $2,000 <em>credit</em> would save the full $2,000.)"
+    },
+    {
+      title: "Future value",
+      parts: [
+        "Sam puts ", {v:"$5,000", need:true, why:"Present value: the amount invested today."},
+        " in an account that earns ", {v:"6%", need:true, why:"The interest rate."},
+        " compounded once a year. He leaves it for ", {v:"3", need:true, why:"Number of years (periods)."},
+        " years. Inflation is about ", {v:"3%", need:false, why:"Trap. The question asks how much will be in the account, not what it's worth after inflation."},
+        " a year, and he plans to buy a ", {v:"$20,000", need:false, why:"The car plan doesn't change the math."},
+        " car someday."
+      ],
+      question: "How much will be in the account after 3 years? (Round to the cent.)",
+      answer: 5955.08, tol: 1,
+      work: "FV = PV × (1 + r)<sup>n</sup> = 5,000 × (1.06)<sup>3</sup> = 5,000 × 1.191016 = <strong>$5,955.08</strong>"
+    }
+  ];
+
+  let i = 0;
+  let score = 0;
+  const scored = new Set();
+
+  const el = id => document.getElementById(id);
+
+  function parseAnswer(text) {
+    // Accept things like "$42,400", "-1300", "12.5%"
+    const cleaned = text.replace(/[$,%\s]/g, "");
+    if (cleaned === "") return NaN;
+    return Number(cleaned);
+  }
+
+  function render() {
+    const p = problems[i];
+    el("pnum").textContent = i + 1;
+    el("ptotal").textContent = problems.length;
+    el("ptitle").textContent = p.title;
+    el("question").textContent = p.question;
+
+    const story = el("story");
+    story.innerHTML = "";
+    p.parts.forEach(part => {
+      if (typeof part === "string") {
+        story.appendChild(document.createTextNode(part));
+      } else {
+        const span = document.createElement("span");
+        span.className = "num";
+        span.textContent = part.v;
+        span.tabIndex = 0;
+        span._data = part;
+        span.addEventListener("click", () => togglePick(span));
+        span.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); togglePick(span); } });
+        story.appendChild(span);
+      }
+    });
+
+    el("pickFeedback").className = "hidden";
+    el("solveArea").className = "hidden";
+    el("answerFeedback").className = "hidden";
+    el("answer").value = "";
+    el("checkPicks").disabled = false;
+    el("prev").disabled = i === 0;
+    el("next").textContent = i === problems.length - 1 ? "Start over ↺" : "Next problem →";
+  }
+
+  function togglePick(span) {
+    if (el("checkPicks").disabled) return; // locked after checking
+    span.classList.toggle("picked");
+  }
+
+  el("checkPicks").addEventListener("click", () => {
+    const nums = [...document.querySelectorAll("#story .num")];
+    let right = 0, traps = 0, missed = 0;
+    const notes = [];
+    nums.forEach(n => {
+      const d = n._data;
+      const picked = n.classList.contains("picked");
+      n.classList.remove("picked");
+      if (d.need && picked) { n.classList.add("right"); right++; }
+      else if (d.need && !picked) { n.classList.add("missed"); missed++; }
+      else if (!d.need) { n.classList.add("trap"); if (picked) traps++; }
+      notes.push(`<li><strong>${d.v}</strong> ${d.need ? "✔ needed" : "✘ not needed"}: ${d.why}</li>`);
+    });
+
+    const perfect = missed === 0 && traps === 0;
+    const fb = el("pickFeedback");
+    fb.className = "feedback " + (perfect ? "good" : "bad");
+    fb.innerHTML =
+      (perfect ? "<strong>Nice, you found exactly the numbers you need.</strong>"
+               : `<strong>You got ${right} needed number${right === 1 ? "" : "s"}, fell for ${traps} trap${traps === 1 ? "" : "s"}, and missed ${missed}.</strong>`) +
+      `<ul class="why-list">${notes.join("")}</ul>Now solve it using only the green and gold numbers.`;
+    el("checkPicks").disabled = true;
+    el("solveArea").className = "";
+  });
+
+  el("checkAnswer").addEventListener("click", () => {
+    const p = problems[i];
+    const val = parseAnswer(el("answer").value);
+    const fb = el("answerFeedback");
+    if (isNaN(val)) {
+      fb.className = "feedback note";
+      fb.innerHTML = "Type a number (you can include $ or commas).";
+      return;
+    }
+    if (Math.abs(val - p.answer) <= p.tol) {
+      fb.className = "feedback good";
+      fb.innerHTML = "<strong>Correct!</strong><br>" + p.work;
+      if (!scored.has(i)) { scored.add(i); score++; el("score").textContent = score; }
+    } else {
+      fb.className = "feedback bad";
+      fb.innerHTML = "<strong>Not quite.</strong> Look at which numbers were traps and try again, or click Show the work.";
+    }
+  });
+
+  el("showWork").addEventListener("click", () => {
+    const fb = el("answerFeedback");
+    fb.className = "feedback note";
+    fb.innerHTML = problems[i].work;
+  });
+
+  el("next").addEventListener("click", () => {
+    if (i === problems.length - 1) { i = 0; score = 0; scored.clear(); el("score").textContent = 0; }
+    else i++;
+    render();
+  });
+  el("prev").addEventListener("click", () => { if (i > 0) { i--; render(); } });
+
+  render();
+  </script>
+</body>
+</html>

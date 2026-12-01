@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Which Formula? · Beating Accounting Word Problems</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <nav>
+    <a class="brand" href="index.html">Beating Accounting Word Problems</a>
+    <a href="spot-the-noise.html">Spot the Noise</a>
+    <a href="tax-walkthrough.html">Tax Walkthrough</a>
+    <a class="current" href="which-formula.html">Which Formula?</a>
+  </nav>
+
+  <main>
+    <h1>Which Formula?</h1>
+    <p class="lead">No math here. Read what the question is really asking and pick the formula you'd use. Knowing which formula comes first, before you even touch the numbers.</p>
+
+    <p class="meta">Question <span id="qnum"></span> of <span id="qtotal"></span> · Score: <span class="score" id="score">0</span></p>
+
+    <div class="card">
+      <p id="scenario" style="font-size:1.08rem"></p>
+      <div class="options" id="options"></div>
+      <div id="fb" class="hidden"></div>
+      <div class="row">
+        <button id="next" class="hidden">Next question →</button>
+      </div>
+    </div>
+
+    <div id="end" class="card hidden"></div>
+  </main>
+
+  <footer>BMIS 235 · HTML-4 · Path 2</footer>
+
+  <script>
+  const F = {
+    netWorth:   "Net worth = total assets − total liabilities",
+    cashFlow:   "Net cash flow = total income − total expenses",
+    liquidity:  "Liquidity ratio = liquid assets ÷ monthly expenses",
+    debtPay:    "Debt-payments ratio = monthly credit payments ÷ take-home pay",
+    agi:        "AGI = gross income − adjustments to income",
+    taxable:    "Taxable income = AGI − (standard or itemized deduction, whichever is bigger)",
+    refund:     "Refund or owe = withholding − tax after credits",
+    dedSave:    "Tax saved by a deduction = deduction × marginal tax rate",
+    creditSave: "Tax saved by a credit = the full credit amount (dollar for dollar)",
+    fv:         "Future value = present value × (1 + r)ⁿ",
+    rule72:     "Rule of 72: years to double ≈ 72 ÷ interest rate",
+    avgRate:    "Average tax rate = total tax ÷ taxable income",
+    marginal:   "Marginal tax rate = the rate of the bracket your last dollar falls in"
+  };
+
+  const questions = [
+    { s: "Kayla wants to know what she'd have left if she sold everything she owns and paid off every debt.", a: "netWorth",
+      why: "\"What you own minus what you owe\" is net worth." },
+    { s: "Ben lost his job. How many months could he keep paying his bills with the cash and savings he has?", a: "liquidity",
+      why: "Months of expenses covered by liquid assets is the liquidity ratio." },
+    { s: "Is too much of Ana's paycheck going to her car loan and credit card each month?", a: "debtPay",
+      why: "Credit payments compared to take-home pay is the debt-payments ratio." },
+    { s: "This month Leo brought in $2,900 and spent $3,150. Did he end up with a surplus or a deficit?", a: "cashFlow",
+      why: "Income minus expenses for a period is net cash flow (surplus if positive, deficit if negative)." },
+    { s: "Start with all of Mia's taxable income, then take out her traditional IRA contribution and student loan interest.", a: "agi",
+      why: "Gross income minus adjustments (IRA, student loan interest, HSA) gives AGI." },
+    { s: "Omar knows his AGI. He has to choose between the standard deduction and itemizing to get to the number the brackets use.", a: "taxable",
+      why: "AGI minus the bigger deduction is taxable income, which is what the brackets apply to." },
+    { s: "Nina's tax after credits is $5,000 and her employer withheld $5,600. What happens when she files?", a: "refund",
+      why: "Compare withholding to tax after credits. Here she gets $600 back." },
+    { s: "Eli is in the 24% bracket. How much tax would a $1,000 charitable deduction actually save him?", a: "dedSave",
+      why: "A deduction lowers taxable income, so it saves deduction × marginal rate ($240 here)." },
+    { s: "Grace qualifies for a $1,000 education tax credit. How much does it lower her tax?", a: "creditSave",
+      why: "A credit comes straight off the tax, so it's worth the full $1,000." },
+    { s: "If Theo invests $2,000 today at 5% compounded yearly, how much will he have in 10 years?", a: "fv",
+      why: "Growing a single amount forward with compound interest is future value." },
+    { s: "Roughly how long will it take for Zoe's money to double if it earns 8% a year?", a: "rule72",
+      why: "The Rule of 72 is the quick estimate for doubling time (72 ÷ 8 = about 9 years)." },
+    { s: "What percent of Carlos's taxable income went to tax overall?", a: "avgRate",
+      why: "Total tax divided by taxable income is the average tax rate. (It's not the same as the bracket rate.)" },
+    { s: "If Ivy earns one more dollar, what rate will that extra dollar be taxed at?", a: "marginal",
+      why: "The rate on your next dollar is the marginal rate, meaning the bracket your top dollar is in." }
+  ];
+
+  function shuffle(arr) {
+    const a = arr.slice();
+    for (let k = a.length - 1; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)); [a[k], a[j]] = [a[j], a[k]]; }
+    return a;
+  }
+
+  let order = shuffle(questions);
+  let i = 0, score = 0;
+  const el = id => document.getElementById(id);
+
+  function render() {
+    const q = order[i];
+    el("qnum").textContent = i + 1;
+    el("qtotal").textContent = order.length;
+    el("scenario").textContent = q.s;
+    el("fb").className = "hidden";
+    el("next").className = "hidden";
+
+    const wrong = shuffle(Object.keys(F).filter(k => k !== q.a)).slice(0, 3);
+    const opts = shuffle([q.a, ...wrong]);
+    const box = el("options");
+    box.innerHTML = "";
+    opts.forEach(key => {
+      const b = document.createElement("button");
+      b.className = "option";
+      b.textContent = F[key];
+      b.addEventListener("click", () => pick(b, key, q));
+      box.appendChild(b);
+    });
+  }
+
+  function pick(btn, key, q) {
+    const all = [...document.querySelectorAll(".option")];
+    all.forEach(b => b.disabled = true);
+    all.forEach(b => { if (b.textContent === F[q.a]) b.classList.add("correct"); });
+    const fb = el("fb");
+    if (key === q.a) {
+      score++; el("score").textContent = score;
+      fb.className = "feedback good";
+      fb.innerHTML = "<strong>Right.</strong> " + q.why;
+    } else {
+      btn.classList.add("wrong");
+      fb.className = "feedback bad";
+      fb.innerHTML = "<strong>Not this one.</strong> " + q.why;
+    }
+    el("next").className = "";
+    el("next").textContent = i === order.length - 1 ? "See my score" : "Next question →";
+  }
+
+  el("next").addEventListener("click", () => {
+    if (i < order.length - 1) { i++; render(); return; }
+    const end = el("end");
+    end.className = "card";
+    end.innerHTML = `<h2 style="margin-top:0">You got ${score} out of ${order.length}</h2>
+      <p>Go back to the ones you missed in <a href="spot-the-noise.html">Spot the Noise</a> or the <a href="tax-walkthrough.html">Tax Walkthrough</a> and practice the actual math.</p>
+      <button id="again">Try again (new order)</button>`;
+    el("again").addEventListener("click", () => {
+      order = shuffle(questions); i = 0; score = 0; el("score").textContent = 0;
+      end.className = "card hidden"; render();
+    });
+  });
+
+  render();
+  </script>
+</body>
+</html>

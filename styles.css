@@ -1,0 +1,159 @@
+/* Shared styles for every page */
+:root {
+  --ink: #1f2a24;
+  --muted: #5b6b62;
+  --paper: #fbfaf6;
+  --card: #ffffff;
+  --line: #dfe5df;
+  --green: #2f6b4f;
+  --green-light: #e6f1ea;
+  --red: #b3412f;
+  --red-light: #fbe9e5;
+  --gold: #c99a2e;
+  --gold-light: #fbf3df;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: var(--ink);
+  background: var(--paper);
+  line-height: 1.6;
+}
+
+nav {
+  background: var(--green);
+  padding: 0.75rem 1rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
+  align-items: center;
+}
+nav a {
+  color: #fff;
+  text-decoration: none;
+  font-weight: 600;
+  padding: 0.25rem 0.5rem;
+  border-radius: 6px;
+}
+nav a:hover, nav a.current { background: rgba(255,255,255,0.18); }
+nav .brand { margin-right: auto; font-size: 1.05rem; }
+
+main {
+  max-width: 820px;
+  margin: 0 auto;
+  padding: 1.5rem 1rem 4rem;
+}
+
+h1 { font-size: 1.9rem; line-height: 1.2; margin: 1rem 0 0.5rem; }
+h2 { font-size: 1.35rem; margin: 2.25rem 0 0.75rem; border-bottom: 2px solid var(--line); padding-bottom: 0.3rem; }
+.lead { color: var(--muted); margin-top: 0; }
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 1.1rem 1.25rem;
+  margin: 1rem 0;
+}
+
+/* Home page: problem statement */
+.problem { border-left: 6px solid var(--green); }
+.problem p { margin: 0.4rem 0; }
+.problem strong { color: var(--green); }
+
+/* Home page: tool links */
+.tool-list { list-style: none; padding: 0; }
+.tool-list li { margin: 0.75rem 0; }
+.tool-list a { font-weight: 700; color: var(--green); font-size: 1.1rem; }
+
+/* Placeholder text the student still has to write */
+.todo {
+  background: var(--gold-light);
+  border: 1px dashed var(--gold);
+  border-radius: 6px;
+  padding: 0.1rem 0.4rem;
+  color: #7a5a12;
+  font-style: italic;
+}
+
+/* Buttons and inputs */
+button, .btn {
+  font: inherit;
+  font-weight: 600;
+  background: var(--green);
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  padding: 0.55rem 1rem;
+  cursor: pointer;
+}
+button:hover { filter: brightness(1.1); }
+button.secondary { background: #fff; color: var(--green); border: 2px solid var(--green); }
+button:disabled { opacity: 0.5; cursor: default; }
+
+input[type="text"], input[type="number"] {
+  font: inherit;
+  padding: 0.45rem 0.6rem;
+  border: 1px solid #b9c4bc;
+  border-radius: 6px;
+  width: 11rem;
+}
+
+.row { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; margin: 0.75rem 0; }
+.meta { color: var(--muted); font-size: 0.92rem; }
+
+.feedback { border-radius: 8px; padding: 0.75rem 1rem; margin: 0.75rem 0; }
+.feedback.good { background: var(--green-light); border: 1px solid var(--green); }
+.feedback.bad { background: var(--red-light); border: 1px solid var(--red); }
+.feedback.note { background: var(--gold-light); border: 1px solid var(--gold); }
+
+.hidden { display: none; }
+
+/* Spot the Noise: clickable numbers */
+.story { font-size: 1.08rem; line-height: 2; }
+.num {
+  display: inline-block;
+  padding: 0 0.35rem;
+  border-radius: 5px;
+  border: 2px solid #b9c4bc;
+  background: #f3f5f3;
+  cursor: pointer;
+  font-weight: 600;
+  line-height: 1.5;
+}
+.num.picked { background: #dbe9f8; border-color: #3a6ea5; }
+.num.right { background: var(--green-light); border-color: var(--green); }
+.num.trap  { background: var(--red-light); border-color: var(--red); text-decoration: line-through; }
+.num.missed { background: var(--gold-light); border-color: var(--gold); }
+
+.why-list { padding-left: 1.2rem; }
+.why-list li { margin: 0.3rem 0; }
+
+/* Walkthrough steps */
+.step { border-left: 4px solid var(--line); padding: 0.5rem 0 0.5rem 1rem; margin: 0.75rem 0; }
+.step.done { border-left-color: var(--green); }
+.step label { font-weight: 600; display: block; }
+
+table.brackets { border-collapse: collapse; margin: 0.5rem 0; font-size: 0.95rem; }
+table.brackets th, table.brackets td { border: 1px solid var(--line); padding: 0.3rem 0.6rem; text-align: left; }
+table.brackets th { background: var(--green-light); }
+
+/* Formula quiz options */
+.options { display: grid; gap: 0.6rem; margin: 1rem 0; }
+.option {
+  text-align: left;
+  background: #fff;
+  color: var(--ink);
+  border: 2px solid var(--line);
+  font-weight: 500;
+}
+.option:hover { border-color: var(--green); filter: none; }
+.option.correct { background: var(--green-light); border-color: var(--green); }
+.option.wrong { background: var(--red-light); border-color: var(--red); }
+
+.score { font-weight: 700; color: var(--green); }
+
+footer { text-align: center; color: var(--muted); font-size: 0.85rem; padding: 2rem 1rem; }
