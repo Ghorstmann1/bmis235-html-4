@@ -157,3 +157,7 @@ table.brackets th { background: var(--green-light); }
 .score { font-weight: 700; color: var(--green); }
 
 footer { text-align: center; color: var(--muted); font-size: 0.85rem; padding: 2rem 1rem; }
+
+/* Key Terms flashcards */
+.flashcard { cursor: pointer; min-height: 9rem; }
+.flashcard:hover { border-color: var(--green); }

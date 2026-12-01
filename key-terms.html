@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Key Terms · Beating Accounting Word Problems</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <nav>
+    <a class="brand" href="index.html">Beating Accounting Word Problems</a>
+    <a href="spot-the-noise.html">Spot the Noise</a>
+    <a href="tax-walkthrough.html">Tax Walkthrough</a>
+    <a href="which-formula.html">Which Formula?</a>
+    <a class="current" href="key-terms.html">Key Terms</a>
+  </nav>
+
+  <main>
+    <h1>Key Terms</h1>
+    <p class="lead">Terms for Personal Financial Planning, Individual Income Taxes, and Careers in Accounting, all in one place. Flip through the flashcards, then quiz yourself.</p>
+
+    <div class="row">
+      <span class="meta">Topic:</span>
+      <button class="secondary topic" data-t="All">All</button>
+      <button class="secondary topic" data-t="Personal Finance">Personal Finance</button>
+      <button class="secondary topic" data-t="Income Taxes">Income Taxes</button>
+      <button class="secondary topic" data-t="Careers">Careers</button>
+    </div>
+    <div class="row">
+      <span class="meta">Mode:</span>
+      <button class="secondary mode" data-m="cards">Flashcards</button>
+      <button class="secondary mode" data-m="quiz">Quiz</button>
+    </div>
+
+    <!-- Flashcards -->
+    <div id="cards">
+      <p class="meta">Card <span id="cnum"></span> of <span id="ctotal"></span> · Click the card to flip it</p>
+      <div class="card flashcard" id="flash" tabindex="0">
+        <p class="meta" id="ctopic"></p>
+        <p id="cfront" style="font-size:1.4rem;font-weight:700;margin:0.5rem 0"></p>
+        <p id="cback" class="hidden" style="font-size:1.08rem"></p>
+      </div>
+      <div class="row">
+        <button class="secondary" id="cprev">← Previous</button>
+        <button id="cflip">Flip</button>
+        <button class="secondary" id="cnext">Next →</button>
+        <button class="secondary" id="cshuffle">Shuffle</button>
+      </div>
+    </div>
+
+    <!-- Quiz -->
+    <div id="quiz" class="hidden">
+      <p class="meta">Question <span id="qnum"></span> of <span id="qtotal"></span> · Score: <span class="score" id="score">0</span></p>
+      <div class="card">
+        <p class="meta">Which term matches this definition?</p>
+        <p id="qdef" style="font-size:1.08rem"></p>
+        <div class="options" id="qopts"></div>
+        <div id="qfb" class="hidden"></div>
+        <div class="row"><button id="qnext" class="hidden">Next →</button></div>
+      </div>
+      <div id="qend" class="card hidden"></div>
+    </div>
+  </main>
+
+  <footer>BMIS 235 · HTML-4 · Path 2</footer>
+
+  <script>
+  const terms = [
+    // Personal Finance
+    ["Personal Finance", "Opportunity cost", "What you give up when you make a choice."],
+    ["Personal Finance", "Time value of money", "The idea that a dollar today is worth more than a dollar in the future, because money today can earn interest."],
+    ["Personal Finance", "Compounding", "Earning interest on interest you've already earned."],
+    ["Personal Finance", "Inflation", "A rise in the general level of prices, which lowers what your money can buy."],
+    ["Personal Finance", "Assets", "Things you own that have value, like cash, investments, a car or a house."],
+    ["Personal Finance", "Liquid assets", "Cash and things that can quickly be turned into cash, like checking and savings accounts."],
+    ["Personal Finance", "Liabilities", "Amounts you owe to others, like loans and credit card balances."],
+    ["Personal Finance", "Net worth", "Total assets minus total liabilities."],
+    ["Personal Finance", "Insolvency", "When your liabilities are bigger than your assets (a negative net worth)."],
+    ["Personal Finance", "Personal balance sheet", "A statement that lists what you own and what you owe at one point in time."],
+    ["Personal Finance", "Cash flow statement", "A summary of the money coming in and going out over a period of time, like a month."],
+    ["Personal Finance", "Take-home pay", "Your pay after taxes and other deductions are taken out. Also called net pay."],
+    ["Personal Finance", "Budget", "A plan for how you will spend and save your income."],
+    ["Personal Finance", "Emergency fund", "Savings set aside for unexpected costs, often 3 to 6 months of living expenses."],
+    // Income Taxes
+    ["Income Taxes", "Gross income", "All taxable income you receive, like wages, interest and dividends, before anything is subtracted."],
+    ["Income Taxes", "Exclusion", "Money that is not counted in gross income, like gifts and inheritances you receive."],
+    ["Income Taxes", "Adjustments to income", "Amounts subtracted from gross income to get AGI, like traditional IRA contributions and student loan interest."],
+    ["Income Taxes", "Adjusted gross income (AGI)", "Gross income minus adjustments to income."],
+    ["Income Taxes", "Standard deduction", "A set amount you can subtract from AGI without listing your expenses."],
+    ["Income Taxes", "Itemized deductions", "Specific expenses you can list and subtract from AGI instead of the standard deduction, like mortgage interest and charity."],
+    ["Income Taxes", "Taxable income", "AGI minus your deduction. It's the amount the tax brackets are applied to."],
+    ["Income Taxes", "Tax credit", "An amount subtracted directly from the tax you owe, dollar for dollar."],
+    ["Income Taxes", "Marginal tax rate", "The tax rate on your next dollar of income. It's the bracket your top dollar falls in."],
+    ["Income Taxes", "Average tax rate", "Total tax divided by taxable income."],
+    ["Income Taxes", "Withholding", "Income tax your employer takes out of each paycheck and sends to the government during the year."],
+    ["Income Taxes", "Form W-2", "The form your employer sends you showing your wages and the taxes withheld for the year."],
+    ["Income Taxes", "Form W-4", "The form you fill out for your employer that tells them how much tax to withhold."],
+    ["Income Taxes", "Form 1040", "The main federal income tax return form for individuals."],
+    ["Income Taxes", "Tax avoidance", "Legally lowering your taxes, like using deductions and credits you qualify for."],
+    ["Income Taxes", "Tax evasion", "Illegally not paying taxes you owe, like hiding income."],
+    // Careers
+    ["Careers", "Certified Public Accountant (CPA)", "An accountant licensed by a state after passing the CPA Exam and meeting education and experience requirements."],
+    ["Careers", "Public accounting", "Firms that provide accounting services, like auditing, tax and consulting, to clients for a fee."],
+    ["Careers", "Private (managerial) accounting", "Working inside one company, handling its own accounting, budgeting and internal reports."],
+    ["Careers", "Governmental and not-for-profit accounting", "Accounting work for government agencies, schools, hospitals and charities."],
+    ["Careers", "Auditing", "Examining a company's financial statements to give an opinion on whether they are fairly presented."],
+    ["Careers", "Tax accounting", "Preparing tax returns and helping people and businesses plan to lower their taxes legally."],
+    ["Careers", "Forensic accounting", "Investigating fraud and financial records, often for legal cases."],
+    ["Careers", "Certified Management Accountant (CMA)", "A certification for accountants who work in management accounting inside companies."],
+    ["Careers", "Certified Internal Auditor (CIA)", "A certification for auditors who review a company's operations and controls from the inside."],
+    ["Careers", "Enrolled Agent (EA)", "A tax professional licensed by the IRS who can represent taxpayers."],
+    ["Careers", "Big Four", "The four largest public accounting firms: Deloitte, PwC, EY and KPMG."]
+  ].map(([topic, term, def]) => ({topic, term, def}));
+
+  const el = id => document.getElementById(id);
+  function shuffle(a) { a = a.slice(); for (let k = a.length - 1; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)); [a[k], a[j]] = [a[j], a[k]]; } return a; }
+
+  let topic = "All", mode = "cards";
+  let deck = [], c = 0;
+  let qdeck = [], q = 0, score = 0;
+
+  function pool() { return topic === "All" ? terms : terms.filter(t => t.topic === topic); }
+
+  function setButtons() {
+    document.querySelectorAll(".topic").forEach(b => b.className = (b.dataset.t === topic ? "" : "secondary") + " topic");
+    document.querySelectorAll(".mode").forEach(b => b.className = (b.dataset.m === mode ? "" : "secondary") + " mode");
+    el("cards").className = mode === "cards" ? "" : "hidden";
+    el("quiz").className = mode === "quiz" ? "" : "hidden";
+  }
+
+  // Flashcards
+  function showCard() {
+    const t = deck[c];
+    el("cnum").textContent = c + 1; el("ctotal").textContent = deck.length;
+    el("ctopic").textContent = t.topic;
+    el("cfront").textContent = t.term;
+    el("cback").textContent = t.def;
+    el("cback").className = "hidden";
+  }
+  function flip() { el("cback").classList.toggle("hidden"); }
+  el("flash").addEventListener("click", flip);
+  el("flash").addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); flip(); } });
+  el("cflip").addEventListener("click", flip);
+  el("cnext").addEventListener("click", () => { c = (c + 1) % deck.length; showCard(); });
+  el("cprev").addEventListener("click", () => { c = (c - 1 + deck.length) % deck.length; showCard(); });
+  el("cshuffle").addEventListener("click", () => { deck = shuffle(deck); c = 0; showCard(); });
+
+  // Quiz
+  function startQuiz() {
+    qdeck = shuffle(pool()); q = 0; score = 0; el("score").textContent = 0;
+    el("qend").className = "card hidden";
+    showQ();
+  }
+  function showQ() {
+    const t = qdeck[q];
+    el("qnum").textContent = q + 1; el("qtotal").textContent = qdeck.length;
+    el("qdef").textContent = t.def;
+    el("qfb").className = "hidden"; el("qnext").className = "hidden";
+    // Wrong answers come from the same topic when possible, so they're harder
+    const same = terms.filter(x => x.topic === t.topic && x.term !== t.term);
+    const wrong = shuffle(same).slice(0, 3).map(x => x.term);
+    const opts = shuffle([t.term, ...wrong]);
+    const box = el("qopts"); box.innerHTML = "";
+    opts.forEach(o => {
+      const b = document.createElement("button");
+      b.className = "option"; b.textContent = o;
+      b.addEventListener("click", () => {
+        const all = [...box.children]; all.forEach(x => x.disabled = true);
+        all.forEach(x => { if (x.textContent === t.term) x.classList.add("correct"); });
+        const fb = el("qfb");
+        if (o === t.term) { score++; el("score").textContent = score; fb.className = "feedback good"; fb.innerHTML = "<strong>Right.</strong>"; }
+        else { b.classList.add("wrong"); fb.className = "feedback bad"; fb.innerHTML = `<strong>Not quite.</strong> That definition is <strong>${t.term}</strong>.`; }
+        el("qnext").className = "";
+        el("qnext").textContent = q === qdeck.length - 1 ? "See my score" : "Next →";
+      });
+      box.appendChild(b);
+    });
+  }
+  el("qnext").addEventListener("click", () => {
+    if (q < qdeck.length - 1) { q++; showQ(); return; }
+    const end = el("qend"); end.className = "card";
+    end.innerHTML = `<h2 style="margin-top:0">You got ${score} out of ${qdeck.length}</h2><button id="again">Try again</button>`;
+    el("again").addEventListener("click", startQuiz);
+  });
+
+  function refresh() {
+    setButtons();
+    deck = pool().slice(); c = 0; showCard();
+    startQuiz();
+  }
+  document.querySelectorAll(".topic").forEach(b => b.addEventListener("click", () => { topic = b.dataset.t; refresh(); }));
+  document.querySelectorAll(".mode").forEach(b => b.addEventListener("click", () => { mode = b.dataset.m; setButtons(); }));
+  refresh();
+  </script>
+</body>
+</html>
